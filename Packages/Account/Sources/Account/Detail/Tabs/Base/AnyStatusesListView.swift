@@ -39,10 +39,8 @@ struct AnyStatusesListView: View {
       
       if nextPageState == .hasNextPage {
         loadMoreView
-          .onAppear {
-            Task {
-              try? await fetcher.fetchNextPage()
-            }
+          .task {
+            await loadMorePages()
           }
       }
     case .error:
@@ -70,5 +68,26 @@ struct AnyStatusesListView: View {
     }
     .padding()
     .listRowBackground(theme.primaryBackgroundColor)
+  }
+
+  private func loadMorePages() async {
+    while !Task.isCancelled {
+      guard case .display(_, .hasNextPage) = fetcher.statusesState else { return }
+
+      do {
+        try await fetcher.fetchNextPage()
+      } catch {
+        return
+      }
+
+      guard case let .display(updatedStatuses, updatedPaging) = fetcher.statusesState else {
+        return
+      }
+
+      // Keep paging while a display filter hides an entire fetched page.
+      if !updatedStatuses.isEmpty || updatedPaging != .hasNextPage {
+        return
+      }
+    }
   }
 }
