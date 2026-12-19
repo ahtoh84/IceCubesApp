@@ -1,6 +1,5 @@
 import AppAccount
 import AuthenticationServices
-import Combine
 import DesignSystem
 import Env
 import Models
@@ -31,8 +30,6 @@ struct AddAccountView: View {
   @State private var instanceSocialClient = InstanceSocialClient()
   @State private var searchingTask = Task<Void, Never> {}
   @State private var getInstanceDetailTask = Task<Void, Never> {}
-
-  private let instanceNamePublisher = PassthroughSubject<String, Never>()
 
   private var sanitizedName: String {
     var name =

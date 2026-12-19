@@ -23,22 +23,42 @@ public protocol StatusDataControlling {
 public final class StatusDataControllerProvider {
   public static let shared = StatusDataControllerProvider()
 
-  private var cache: NSMutableDictionary = [:]
+  private var cache: [CacheKey: WeakController] = [:]
+  private let compactThreshold = 256
 
   private struct CacheKey: Hashable {
     let statusId: String
-    let client: MastodonClient
+    let clientId: String
+  }
+
+  private final class WeakController {
+    weak var value: StatusDataController?
+
+    init(_ value: StatusDataController) {
+      self.value = value
+    }
+  }
+
+  public init() {}
+
+  var cachedControllerCount: Int {
+    cache.values.reduce(into: 0) { count, box in
+      if box.value != nil {
+        count += 1
+      }
+    }
   }
 
   public func dataController(for status: any AnyStatus, client: MastodonClient)
     -> StatusDataController
   {
-    let key = CacheKey(statusId: status.id, client: client)
-    if let controller = cache[key] as? StatusDataController {
+    compactDeadEntriesIfNeeded()
+    let key = CacheKey(statusId: status.id, clientId: client.id)
+    if let controller = cache[key]?.value {
       return controller
     }
     let controller = StatusDataController(status: status, client: client)
-    cache[key] = controller
+    cache[key] = WeakController(controller)
     return controller
   }
 
@@ -48,6 +68,15 @@ public final class StatusDataControllerProvider {
       let controller = dataController(for: realStatus, client: client)
       controller.updateFrom(status: realStatus)
     }
+  }
+
+  public func clear() {
+    cache.removeAll()
+  }
+
+  private func compactDeadEntriesIfNeeded() {
+    guard cache.count >= compactThreshold else { return }
+    cache = cache.filter { $0.value.value != nil }
   }
 }
 
