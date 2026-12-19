@@ -1,4 +1,3 @@
-import Combine
 import Env
 import Models
 import NetworkClient
@@ -16,6 +15,7 @@ import SwiftUI
       currentClient = .init(
         server: currentAccount.server,
         oauthToken: currentAccount.oauthToken)
+      StatusDataControllerProvider.shared.clear()
     }
   }
 

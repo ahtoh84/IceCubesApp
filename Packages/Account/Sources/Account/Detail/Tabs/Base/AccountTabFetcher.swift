@@ -33,6 +33,10 @@ class AccountTabFetcher: StatusesFetcher {
   
   func statusDidDisappear(status: Status) {}
   
+  var mediaStatuses: [MediaStatus] {
+    statuses.filter { !$0.mediaAttachments.isEmpty }.flatMap(\.asMediaStatus)
+  }
+
   func updateStatusesState(with statuses: [Status], hasMore: Bool) {
     self.statuses = statuses
     statusesState = .display(
