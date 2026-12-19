@@ -28,7 +28,7 @@ public final class Theme {
     @AppStorage(ThemeKey.label.rawValue) public var labelColor: Color = .black
     @AppStorage(ThemeKey.avatarPosition2.rawValue) var avatarPosition: AvatarPosition = .leading
     @AppStorage(ThemeKey.avatarShape2.rawValue) var avatarShape: AvatarShape = .circle
-    @AppStorage(ThemeKey.selectedSet.rawValue) var storedSet: ColorSetName = .iceCubeDark
+    @AppStorage(ThemeKey.selectedSet.rawValue) var storedSet: ColorSetName = .merinoDark
     @AppStorage(ThemeKey.statusActionsDisplay.rawValue) public var statusActionsDisplay:
       StatusActionsDisplay = .full
     @AppStorage(ThemeKey.statusDisplayStyle.rawValue) public var statusDisplayStyle:
@@ -313,12 +313,12 @@ public final class Theme {
     }
   }
 
-  public var selectedSet: ColorSetName = .iceCubeDark
+  public var selectedSet: ColorSetName = .merinoDark
 
   public static let shared = Theme()
 
   public func restoreDefault() {
-    applySet(set: themeStorage.selectedScheme == .dark ? .iceCubeDark : .iceCubeLight)
+    applySet(set: themeStorage.selectedScheme == .dark ? .merinoDark : .merinoLight)
     isThemePreviouslySet = true
     avatarPosition = .leading
     avatarShape = .circle
@@ -369,28 +369,39 @@ public final class Theme {
       themeStorage.chosenFontData = chosenFontData
     }
 
+    migrateLegacyColorSetIfNeeded()
     computeContrastingTintColor()
   }
 
   public static var allColorSet: [ColorSet] {
     [
-      IceCubeDark(),
-      IceCubeLight(),
-      IceCubeNeonDark(),
-      IceCubeNeonLight(),
-      DesertDark(),
-      DesertLight(),
-      NemesisDark(),
-      NemesisLight(),
-      MediumLight(),
-      MediumDark(),
-      ConstellationLight(),
-      ConstellationDark(),
-      ThreadsLight(),
-      ThreadsDark(),
-      BlueskyLight(),
-      BlueskyDark(),
+      MerinoDark(),
+      MerinoLight(),
+      AlpineMilk(),
+      AbyssalTrench(),
+      ButtercreamDiner(),
+      CathodeAmber(),
+      CoastalLinen(),
+      BasaltShore(),
+      GlacierMint(),
+      PetrolLagoon(),
+      LavenderPostcard(),
+      VelvetDusk(),
+      PeachVeranda(),
+      EmberHollow(),
+      NewsprintFog(),
+      CharcoalAtelier(),
     ]
+  }
+
+  private func migrateLegacyColorSetIfNeeded() {
+    guard
+      let raw = UserDefaults.standard.string(forKey: "selectedSet"),
+      let replacement = ColorSetName.replacingLegacy(raw)
+    else {
+      return
+    }
+    applySet(set: replacement)
   }
 
   public func applySet(set: ColorSetName) {
@@ -399,7 +410,7 @@ public final class Theme {
   }
 
   public func setColor(withName name: ColorSetName) {
-    let colorSet = Theme.allColorSet.filter { $0.name == name }.first ?? IceCubeDark()
+    let colorSet = Theme.allColorSet.filter { $0.name == name }.first ?? MerinoDark()
     selectedScheme = colorSet.scheme
     tintColor = colorSet.tintColor
     primaryBackgroundColor = colorSet.primaryBackgroundColor
